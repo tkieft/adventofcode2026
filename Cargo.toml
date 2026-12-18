@@ -4,4 +4,11 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+bitflags = "2.13.2"
+itertools = "0.16.0"
 regex = "1.13.2"
+rustc-hash = "2.1.5"
+
+[profile.profiling]
+inherits = "release"
+debug = true

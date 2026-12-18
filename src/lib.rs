@@ -1,3 +1,4 @@
+use bitflags::bitflags;
 use std::{
     fmt,
     ops::{Add, Div, Mul, Neg, Sub},
@@ -15,6 +16,61 @@ pub fn gcd(mut a: i64, mut b: i64) -> i64 {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Direction {
+    Up,
+    Right,
+    Down,
+    Left,
+}
+
+impl Direction {
+    pub const ALL: [Direction; 4] = [
+        Direction::Up,
+        Direction::Right,
+        Direction::Down,
+        Direction::Left,
+    ];
+
+    pub fn opposite(&self) -> Direction {
+        match *self {
+            Direction::Up => Direction::Down,
+            Direction::Right => Direction::Left,
+            Direction::Down => Direction::Up,
+            Direction::Left => Direction::Right,
+        }
+    }
+}
+
+bitflags! {
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    pub struct Directions: u8 {
+        const Up    = 0b0001;
+        const Right = 0b0010;
+        const Down  = 0b0100;
+        const Left  = 0b1000;
+    }
+}
+
+impl Directions {
+    pub fn directions(self) -> impl Iterator<Item = Direction> {
+        Direction::ALL
+            .into_iter()
+            .filter(move |&d| self.contains(d.into()))
+    }
+}
+
+impl From<Direction> for Directions {
+    fn from(value: Direction) -> Self {
+        match value {
+            Direction::Up => Directions::Up,
+            Direction::Right => Directions::Right,
+            Direction::Down => Directions::Down,
+            Direction::Left => Directions::Left,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Coord {
     pub x: i64,
     pub y: i64,
@@ -26,15 +82,28 @@ impl Coord {
     }
 
     pub fn adjacent_coords(&self) -> Vec<Coord> {
-        [(-1, 0), (1, 0), (0, -1), (0, 1)]
+        Direction::ALL.into_iter().map(|d| self.step(d)).collect()
+    }
+
+    pub fn adjacent_directions(&self) -> Vec<(Direction, Coord)> {
+        Direction::ALL
             .into_iter()
-            .map(|(dx, dy)| *self + Coord::new(dx, dy))
+            .map(|d| (d, self.step(d)))
             .collect()
     }
 
     /// Returns the Manhattan distance
     pub fn distance_to(&self, other: Coord) -> u64 {
         other.x.abs_diff(self.x) + other.y.abs_diff(self.y)
+    }
+
+    pub fn step(&self, direction: Direction) -> Coord {
+        match direction {
+            Direction::Up => Coord::new(self.x, self.y - 1),
+            Direction::Right => Coord::new(self.x + 1, self.y),
+            Direction::Down => Coord::new(self.x, self.y + 1),
+            Direction::Left => Coord::new(self.x - 1, self.y),
+        }
     }
 }
 
