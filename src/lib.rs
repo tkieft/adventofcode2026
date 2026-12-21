@@ -1,7 +1,7 @@
 use bitflags::bitflags;
 use std::{
     fmt,
-    ops::{Add, Div, Mul, Neg, Sub},
+    ops::{Add, Div, Mul, Neg, Rem, RemAssign, Sub},
 };
 
 pub fn gcd(mut a: i64, mut b: i64) -> i64 {
@@ -105,6 +105,10 @@ impl Coord {
             Direction::Left => Coord::new(self.x - 1, self.y),
         }
     }
+
+    pub fn to_index(&self, stride: i64) -> usize {
+        (self.y * stride + self.x) as usize
+    }
 }
 
 impl fmt::Display for Coord {
@@ -161,5 +165,22 @@ impl Div<i64> for Coord {
             x: self.x / rhs,
             y: self.y / rhs,
         }
+    }
+}
+
+impl Rem<i64> for Coord {
+    type Output = Coord;
+    fn rem(self, rhs: i64) -> Self::Output {
+        Coord {
+            x: self.x % rhs,
+            y: self.y % rhs,
+        }
+    }
+}
+
+impl RemAssign<i64> for Coord {
+    fn rem_assign(&mut self, rhs: i64) {
+        self.x = self.x % rhs;
+        self.y = self.y % rhs;
     }
 }
